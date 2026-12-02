@@ -1,6 +1,9 @@
 #include <iostream>
 #include <string>
 #include <vector>
+#include <fstream>
+#include <sstream>
+#include <cstdlib>
 #include <ctime>
 #include <windows.h>
 
@@ -65,13 +68,18 @@ void modificarEstudiante();
 void eliminarEstudiante();
 
 void realizarPrestamo();
-void devolverLibro();
+void realizarDevolucion();
 void consultarPrestamosYDevoluciones();
 void agregarStock();
+
+void cargarDatos();
+void guardarDatos();
 
 int main() {
     SetConsoleOutputCP(CP_UTF8);
     SetConsoleCP(CP_UTF8);
+
+    cargarDatos();
 
     do {
         mostrarMenu();
@@ -86,7 +94,7 @@ int main() {
             case 1: menuLibros(); break;
             case 2: menuEstudiantes(); break;
             case 3: realizarPrestamo(); break;
-            case 4: devolverLibro(); break;
+            case 4: realizarDevolucion(); break;
             case 5: consultarPrestamosYDevoluciones(); break;
             case 6: cout << "\n[INFO] Saliendo del sistema...\n"; break;
             default: cout << "\n[ERROR] Opción no válida.\n";
@@ -95,35 +103,6 @@ int main() {
     return 0;
 }
 
-// Funciones de utilería (se usan en varias funciones)
-int buscarLibro(string codigo) {
-    for (int i = 0; i < libros.size(); ++i) {
-        // Si se encuentra un libro, se devuelve su índice
-        if (libros[i].codigo == codigo) {
-            return i;
-        }
-    }
-    // Si no se encuentra, se devuelve -1
-    return -1;
-}
-
-int buscarEstudiante(string carnet) {
-    for (int i = 0; i < estudiantes.size(); ++i) {
-        if (estudiantes[i].carnet == carnet) {
-            return i;
-        }
-    }
-    return -1;
-}
-
-int buscarPrestamo(string carnet, string codigoLibro) {
-    for (int i = 0; i < prestamos.size(); ++i) {
-        if (prestamos[i].carnet == carnet && prestamos[i].codigoLibro == codigoLibro) {
-            return i;
-        }
-    }
-    return -1;
-}
 
 void mostrarMenu() {
     cout << "\n========================================";
@@ -298,6 +277,8 @@ void registrarLibro() {
 
     libros.push_back(nuevoLibro);
 
+    guardarDatos();
+
     cout << "\n[INFO] ¡Libro registrado exitosamente!\n";
 
 }
@@ -444,6 +425,8 @@ void modificarLibro() {
 
     libros[indice] = libroModificado;
 
+    guardarDatos();
+
     cout << "\n[INFO] ¡Libro modificado exitosamente!\n";
 
 }
@@ -473,6 +456,8 @@ void eliminarLibro() {
         }
 
         libros.erase(libros.begin() + indice);
+
+        guardarDatos();
 
         cout << "\n[INFO] ¡Libro eliminado exitosamente!\n";
     }
@@ -517,6 +502,8 @@ void registrarEstudiante() {
     } while (!carnetValido);
 
     estudiantes.push_back(nuevoEstudiante);
+
+    guardarDatos();
 
     cout << "\n[INFO] ¡Estudiante registrado exitosamente!\n";
 
@@ -601,6 +588,8 @@ void modificarEstudiante() {
 
     estudiantes[indice] = estudianteModificado;
 
+    guardarDatos();
+
     cout << "\n[INFO] ¡Estudiante modificado exitosamente!\n";
 
 }
@@ -630,6 +619,8 @@ void eliminarEstudiante() {
         }
 
         estudiantes.erase(estudiantes.begin() + indice);
+
+        guardarDatos();
 
         cout << "\n[INFO] ¡Estudiante eliminado exitosamente!\n";
     }
@@ -690,6 +681,8 @@ void realizarPrestamo() {
     // Restamos un ejemplar disponible al prestar el libro
     libros[indiceLibro].ejemplares--;
 
+    guardarDatos();
+
     cout << "\n[INFO] ¡Préstamo registrado exitosamente!\n";
     cout << "-----------------------------------------\n";
     cout << "Estudiante: \n";
@@ -708,7 +701,7 @@ void realizarPrestamo() {
 
 }
 
-void devolverLibro() {
+void realizarDevolucion() {
     if (prestamos.empty()) {
         cout << "\n[INFO] No hay préstamos activos para devolver.\n";
         return;
@@ -763,6 +756,7 @@ void devolverLibro() {
         cout << "Ejemplares actuales disponibles: " << libros[indiceLibro].ejemplares << "\n";
     }
 
+    guardarDatos();
 }
 
 void consultarPrestamosYDevoluciones() {
@@ -847,8 +841,225 @@ void agregarStock() {
 
         libros[indice].ejemplares += nuevosEjemplares;
 
+        guardarDatos();
+
         cout << "\n[INFO] ¡Stock actualizado exitosamente!\n";
         cout << "El nuevo stock de '" << libros[indice].titulo << "' es de " << libros[indice].ejemplares << " ejemplares.\n";
     }
 
+}
+
+// Funciones de utilería (se usan en varias funciones)
+int buscarLibro(string codigo) {
+    for (int i = 0; i < libros.size(); ++i) {
+        // Si se encuentra un libro, se devuelve su índice
+        if (libros[i].codigo == codigo) {
+            return i;
+        }
+    }
+    // Si no se encuentra, se devuelve -1
+    return -1;
+}
+
+int buscarEstudiante(string carnet) {
+    for (int i = 0; i < estudiantes.size(); ++i) {
+        if (estudiantes[i].carnet == carnet) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+int buscarPrestamo(string carnet, string codigoLibro) {
+    for (int i = 0; i < prestamos.size(); ++i) {
+        if (prestamos[i].carnet == carnet && prestamos[i].codigoLibro == codigoLibro) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+// Persistencia: un registro por línea, campos separados por '|'
+void cargarDatos() {
+    ifstream archivoLibros("libros.txt");
+
+    if (archivoLibros.is_open()) {
+        string linea;
+
+        while (getline(archivoLibros, linea)) {
+            if (linea.empty()) {
+                continue;
+            }
+
+            stringstream ss(linea);
+            Libro libro;
+            string anioTexto, ejemplaresTexto;
+
+            getline(ss, libro.codigo, '|');
+            getline(ss, libro.titulo, '|');
+            getline(ss, libro.autor, '|');
+            getline(ss, libro.categoria, '|');
+            getline(ss, anioTexto, '|');
+            getline(ss, ejemplaresTexto);
+
+            if (libro.codigo.empty() || libro.titulo.empty() || libro.autor.empty() ||
+                libro.categoria.empty() || anioTexto.empty() || ejemplaresTexto.empty()) {
+                continue;
+            }
+
+            libro.anio = atoi(anioTexto.c_str());
+            libro.ejemplares = atoi(ejemplaresTexto.c_str());
+
+            if (libro.anio <= 0 || libro.anio > anioActual || libro.ejemplares < 0) {
+                continue;
+            }
+
+            libros.push_back(libro);
+        }
+
+        archivoLibros.close();
+    }
+
+    ifstream archivoEstudiantes("estudiantes.txt");
+
+    if (archivoEstudiantes.is_open()) {
+        string linea;
+
+        while (getline(archivoEstudiantes, linea)) {
+            if (linea.empty()) {
+                continue;
+            }
+
+            stringstream ss(linea);
+            Estudiante estudiante;
+
+            getline(ss, estudiante.nombre, '|');
+            getline(ss, estudiante.apellidos, '|');
+            getline(ss, estudiante.carnet);
+
+            if (estudiante.nombre.empty() || estudiante.apellidos.empty() || estudiante.carnet.empty()) {
+                continue;
+            }
+
+            estudiantes.push_back(estudiante);
+        }
+
+        archivoEstudiantes.close();
+    }
+
+    ifstream archivoPrestamos("prestamos.txt");
+
+    if (archivoPrestamos.is_open()) {
+        string linea;
+
+        while (getline(archivoPrestamos, linea)) {
+            if (linea.empty()) {
+                continue;
+            }
+
+            stringstream ss(linea);
+            Prestamo prestamo;
+
+            getline(ss, prestamo.carnet, '|');
+            getline(ss, prestamo.codigoLibro);
+
+            if (prestamo.carnet.empty() || prestamo.codigoLibro.empty()) {
+                continue;
+            }
+
+            // Solo se cargan préstamos cuyos datos sigan existiendo
+            if (buscarEstudiante(prestamo.carnet) == -1 || buscarLibro(prestamo.codigoLibro) == -1) {
+                continue;
+            }
+
+            prestamos.push_back(prestamo);
+        }
+
+        archivoPrestamos.close();
+    }
+
+    ifstream archivoDevoluciones("devoluciones.txt");
+
+    if (archivoDevoluciones.is_open()) {
+        string linea;
+
+        while (getline(archivoDevoluciones, linea)) {
+            if (linea.empty()) {
+                continue;
+            }
+
+            stringstream ss(linea);
+            Devolucion devolucion;
+
+            getline(ss, devolucion.carnet, '|');
+            getline(ss, devolucion.codigoLibro);
+
+            if (devolucion.carnet.empty() || devolucion.codigoLibro.empty()) {
+                continue;
+            }
+
+            devoluciones.push_back(devolucion);
+        }
+
+        archivoDevoluciones.close();
+    }
+}
+
+void guardarDatos() {
+    ofstream archivoLibros("libros.txt");
+
+    if (!archivoLibros.is_open()) {
+        cout << "\n[ERROR] No se pudo abrir libros.txt para guardar.\n";
+    } else {
+        for (int i = 0; i < libros.size(); ++i) {
+            archivoLibros << libros[i].codigo << "|"
+                          << libros[i].titulo << "|"
+                          << libros[i].autor << "|"
+                          << libros[i].categoria << "|"
+                          << libros[i].anio << "|"
+                          << libros[i].ejemplares << "\n";
+        }
+
+        archivoLibros.close();
+    }
+
+    ofstream archivoEstudiantes("estudiantes.txt");
+
+    if (!archivoEstudiantes.is_open()) {
+        cout << "\n[ERROR] No se pudo abrir estudiantes.txt para guardar.\n";
+    } else {
+        for (int i = 0; i < estudiantes.size(); ++i) {
+            archivoEstudiantes << estudiantes[i].nombre << "|"
+                               << estudiantes[i].apellidos << "|"
+                               << estudiantes[i].carnet << "\n";
+        }
+
+        archivoEstudiantes.close();
+    }
+
+    ofstream archivoPrestamos("prestamos.txt");
+
+    if (!archivoPrestamos.is_open()) {
+        cout << "\n[ERROR] No se pudo abrir prestamos.txt para guardar.\n";
+    } else {
+        for (int i = 0; i < prestamos.size(); ++i) {
+            archivoPrestamos << prestamos[i].carnet << "|"
+                             << prestamos[i].codigoLibro << "\n";
+        }
+
+        archivoPrestamos.close();
+    }
+
+    ofstream archivoDevoluciones("devoluciones.txt");
+
+    if (!archivoDevoluciones.is_open()) {
+        cout << "\n[ERROR] No se pudo abrir devoluciones.txt para guardar.\n";
+    } else {
+        for (int i = 0; i < devoluciones.size(); ++i) {
+            archivoDevoluciones << devoluciones[i].carnet << "|"
+                                << devoluciones[i].codigoLibro << "\n";
+        }
+
+        archivoDevoluciones.close();
+    }
 }
