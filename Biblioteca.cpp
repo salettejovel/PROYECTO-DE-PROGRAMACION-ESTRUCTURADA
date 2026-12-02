@@ -1,13 +1,20 @@
 #include <iostream>
 #include <string>
 #include <vector>
-#include <limits>
+#include <ctime>
 #include <windows.h>
 
 using namespace std;
 
 int opcion, opcionCat;
-const int anioActual = 2026;
+
+int obtenerAnioActual() {
+    time_t ahora = time(nullptr);
+    tm* fechaLocal = localtime(&ahora);
+    return fechaLocal->tm_year + 1900;
+}
+
+const int anioActual = obtenerAnioActual();
 
 struct Libro {
     string codigo;
@@ -29,23 +36,66 @@ struct Prestamo {
     string codigoLibro;
 };
 
+struct Devolucion {
+    string carnet;
+    string codigoLibro;
+};
+
 vector<Libro> libros;
 vector<Estudiante> estudiantes;
 vector<Prestamo> prestamos;
+vector<Devolucion> devoluciones;
 
 void mostrarMenu();
+void mostrarMenuLibros();
+void mostrarMenuEstudiantes();
+void menuLibros();
+void menuEstudiantes();
+
 void registrarLibro();
-void registrarEstudiante();
 void consultarLibros();
-void consultarEstudiantes();
-void realizarPrestamo();
-void devolverLibro();
+void buscarLibroMenu();
 void modificarLibro();
 void eliminarLibro();
+
+void registrarEstudiante();
+void consultarEstudiantes();
+void buscarEstudianteMenu();
 void modificarEstudiante();
 void eliminarEstudiante();
+
+void realizarPrestamo();
+void devolverLibro();
+void consultarPrestamosYDevoluciones();
 void agregarStock();
 
+int main() {
+    SetConsoleOutputCP(CP_UTF8);
+    SetConsoleCP(CP_UTF8);
+
+    do {
+        mostrarMenu();
+
+        cout << "Seleccione una opción (1-6): ";
+        cin >> opcion;
+
+        cin.clear();
+        cin.ignore(1000, '\n');
+
+        switch (opcion) {
+            case 1: menuLibros(); break;
+            case 2: menuEstudiantes(); break;
+            case 3: realizarPrestamo(); break;
+            case 4: devolverLibro(); break;
+            case 5: consultarPrestamosYDevoluciones(); break;
+            case 6: cout << "\n[INFO] Saliendo del sistema...\n"; break;
+            default: cout << "\n[ERROR] Opción no válida.\n";
+        }
+    } while (opcion != 6);
+    return 0;
+}
+
+// Funciones de utilería (se usan en varias funciones)
 int buscarLibro(string codigo) {
     for (int i = 0; i < libros.size(); ++i) {
         // Si se encuentra un libro, se devuelve su índice
@@ -75,57 +125,96 @@ int buscarPrestamo(string carnet, string codigoLibro) {
     return -1;
 }
 
-int main() {
-    SetConsoleOutputCP(CP_UTF8);
-    SetConsoleCP(CP_UTF8);
-
-    do {
-        mostrarMenu();
-
-        cout << "Seleccione una opción (1-12): ";
-        cin >> opcion;
-
-        cin.clear();
-        cin.ignore(1000, '\n');
-
-        switch (opcion) {
-            case 1: registrarLibro(); break;
-            case 2: registrarEstudiante(); break;
-            case 3: consultarLibros(); break;
-            case 4: consultarEstudiantes(); break;
-            case 5: modificarLibro(); break;
-            case 6: eliminarLibro(); break;
-            case 7: modificarEstudiante(); break;
-            case 8: eliminarEstudiante(); break;
-            case 9: realizarPrestamo(); break;
-            case 10: devolverLibro(); break;
-            case 11: agregarStock(); break;
-            case 12: cout << "\n[INFO] Saliendo del sistema...\n"; break;
-            default: cout << "\n[ERROR] Opción no válida.\n";
-        }
-    } while (opcion != 12);
-    return 0;
-}
-
 void mostrarMenu() {
     cout << "\n========================================";
     cout << "\n    SISTEMA DE GESTIÓN BIBLIOTECARIA    ";
     cout << "\n========================================\n";
-    cout << "1. Registrar libro\n";
-    cout << "2. Registrar estudiante\n";
-    cout << "3. Consultar libros\n";
-    cout << "4. Consultar estudiantes\n";
-    cout << "5. Modificar libro\n";
-    cout << "6. Eliminar libro\n";
-    cout << "7. Modificar estudiante\n";
-    cout << "8. Eliminar estudiante\n";
-    cout << "9. Registrar préstamo\n";
-    cout << "10. Devolver libro\n";
-    cout << "11. Agregar Stock a un Libro\n";
-    cout << "12. Salir";
+    cout << "1. Gestionar libros\n";
+    cout << "2. Gestionar estudiantes\n";
+    cout << "3. Registrar préstamo\n";
+    cout << "4. Registrar devolución\n";
+    cout << "5. Consultar préstamos y devoluciones\n";
+    cout << "6. Salir";
     cout << "\n========================================\n";
 }
 
+void mostrarMenuLibros() {
+    cout << "\n========================================";
+    cout << "\n           GESTIÓN DE LIBROS            ";
+    cout << "\n========================================\n";
+    cout << "1. Registrar libro\n";
+    cout << "2. Consultar libros\n";
+    cout << "3. Buscar libro\n";
+    cout << "4. Modificar libro\n";
+    cout << "5. Eliminar libro\n";
+    cout << "6. Agregar stock a un libro\n";
+    cout << "7. Volver al menú principal";
+    cout << "\n========================================\n";
+}
+
+void menuLibros() {
+    int opcionLibros = 0;
+
+    do {
+        mostrarMenuLibros();
+
+        cout << "Seleccione una opción (1-7): ";
+        cin >> opcionLibros;
+
+        cin.clear();
+        cin.ignore(1000, '\n');
+
+        switch (opcionLibros) {
+            case 1: registrarLibro(); break;
+            case 2: consultarLibros(); break;
+            case 3: buscarLibroMenu(); break;
+            case 4: modificarLibro(); break;
+            case 5: eliminarLibro(); break;
+            case 6: agregarStock(); break;
+            case 7: break;
+            default: cout << "\n[ERROR] Opción no válida.\n";
+        }
+    } while (opcionLibros != 7);
+}
+
+void mostrarMenuEstudiantes() {
+    cout << "\n========================================";
+    cout << "\n         GESTIÓN DE ESTUDIANTES         ";
+    cout << "\n========================================\n";
+    cout << "1. Registrar estudiante\n";
+    cout << "2. Consultar estudiantes\n";
+    cout << "3. Buscar estudiante\n";
+    cout << "4. Modificar estudiante\n";
+    cout << "5. Eliminar estudiante\n";
+    cout << "6. Volver al menú principal";
+    cout << "\n========================================\n";
+}
+
+void menuEstudiantes() {
+    int opcionEstudiantes = 0;
+
+    do {
+        mostrarMenuEstudiantes();
+
+        cout << "Seleccione una opción (1-6): ";
+        cin >> opcionEstudiantes;
+
+        cin.clear();
+        cin.ignore(1000, '\n');
+
+        switch (opcionEstudiantes) {
+            case 1: registrarEstudiante(); break;
+            case 2: consultarEstudiantes(); break;
+            case 3: buscarEstudianteMenu(); break;
+            case 4: modificarEstudiante(); break;
+            case 5: eliminarEstudiante(); break;
+            case 6: break;
+            default: cout << "\n[ERROR] Opción no válida.\n";
+        }
+    } while (opcionEstudiantes != 6);
+}
+
+// CRUD de Libros
 void registrarLibro() {
     cout << "\n=== REGISTRO DE NUEVO LIBRO ===\n";
     Libro nuevoLibro;
@@ -213,48 +302,6 @@ void registrarLibro() {
 
 }
 
-void registrarEstudiante() {
-    cout << "\n=== REGISTRO DE NUEVO ESTUDIANTE ===\n";
-    Estudiante nuevoEstudiante;
-    bool carnetValido = false;
-
-    do {
-        cout << "Ingrese los nombres del estudiante: ";
-        getline(cin, nuevoEstudiante.nombre);
-
-        if (nuevoEstudiante.nombre.empty()) {
-            cout << "[ERROR] El nombre no puede estar vacío.\n";
-        }
-    } while (nuevoEstudiante.nombre.empty());
-
-    do {
-        cout << "Ingrese los apellidos del estudiante: ";
-        getline(cin, nuevoEstudiante.apellidos);
-
-        if (nuevoEstudiante.apellidos.empty()) {
-            cout << "[ERROR] Los apellidos no pueden estar vacíos.\n";
-        }
-    } while (nuevoEstudiante.apellidos.empty());
-
-    do {
-        cout << "Ingrese el carnet del estudiante: ";
-        getline(cin, nuevoEstudiante.carnet);
-
-        if (nuevoEstudiante.carnet.empty()) {
-            cout << "[ERROR] El carnet no puede estar vacío.\n";
-        } else if (buscarEstudiante(nuevoEstudiante.carnet) != -1) {
-            cout << "[ERROR] El carnet del estudiante ya está registrado (repetido).\n";
-        } else {
-            carnetValido = true;
-        }
-    } while (!carnetValido);
-
-    estudiantes.push_back(nuevoEstudiante);
-
-    cout << "\n[INFO] ¡Estudiante registrado exitosamente!\n";
-
-}
-
 void consultarLibros() {
     if (!libros.empty()) {
         cout << "\n=== CONSULTA DE LIBROS REGISTRADOS ===\n";
@@ -274,20 +321,31 @@ void consultarLibros() {
     }
 }
 
-void consultarEstudiantes() {
-    if (!estudiantes.empty()) {
-        cout << "\n=== CONSULTA DE ESTUDIANTES REGISTRADOS ===\n";
-        cout << "------------------------------------------\n";
-        for (int i = 0; i < estudiantes.size(); ++i) {
-            cout << "[Estudiante #" << (i + 1) << "]\n";
-            cout << "Nombres:    " << estudiantes[i].nombre << "\n";
-            cout << "Apellidos:  " << estudiantes[i].apellidos << "\n";
-            cout << "Carnet:     " << estudiantes[i].carnet << "\n";
-            cout << "------------------------------------------\n";
-        }
-    } else {
-        cout << "\n[INFO] No hay estudiantes registrados.\n";
+void buscarLibroMenu() {
+    if (libros.empty()) {
+        cout << "\n[INFO] No hay libros registrados para buscar.\n";
+        return;
     }
+
+    string codigoBusqueda;
+    cout << "\n=== BUSCAR LIBRO ===\n";
+    cout << "Ingrese el código del libro: ";
+    getline(cin, codigoBusqueda);
+
+    int indice = buscarLibro(codigoBusqueda);
+
+    if (indice == -1) {
+        cout << "\n[ERROR] No se encontró ningún libro con el código proporcionado.\n";
+        return;
+    }
+
+    cout << "\n[Libro encontrado]\n";
+    cout << "Código:     " << libros[indice].codigo << "\n";
+    cout << "Título:     " << libros[indice].titulo << "\n";
+    cout << "Autor:      " << libros[indice].autor << "\n";
+    cout << "Año:        " << libros[indice].anio << "\n";
+    cout << "Categoría:  " << libros[indice].categoria << "\n";
+    cout << "Ejemplares: " << libros[indice].ejemplares << "\n";
 }
 
 void modificarLibro() {
@@ -358,15 +416,31 @@ void modificarLibro() {
         }
     } while (opcionCat < 1 || opcionCat > 6);
 
+    int prestamosActivos = 0;
+    for (int i = 0; i < prestamos.size(); ++i) {
+        if (prestamos[i].codigoLibro == libros[indice].codigo) {
+            prestamosActivos++;
+        }
+    }
+
+    cout << "Ejemplares totales actuales: " << (libros[indice].ejemplares + prestamosActivos) << "\n";
+    cout << "En préstamo: " << prestamosActivos << " | Disponibles: " << libros[indice].ejemplares << "\n";
+
+    int totalEjemplares = 0;
     do {
-        cout << "Nueva cantidad de ejemplares: ";
-        cin >> libroModificado.ejemplares;
+        cout << "Nueva cantidad total de ejemplares: ";
+        cin >> totalEjemplares;
         cin.clear();
         cin.ignore(1000, '\n');
-        if (libroModificado.ejemplares <= 0) {
+
+        if (totalEjemplares <= 0) {
             cout << "[ERROR] La cantidad debe ser mayor a cero.\n";
+        } else if (totalEjemplares < prestamosActivos) {
+            cout << "[ERROR] No puede ser menor a los " << prestamosActivos << " ejemplares en préstamo.\n";
         }
-    } while (libroModificado.ejemplares <= 0);
+    } while (totalEjemplares <= 0 || totalEjemplares < prestamosActivos);
+
+    libroModificado.ejemplares = totalEjemplares - prestamosActivos;
 
     libros[indice] = libroModificado;
 
@@ -391,11 +465,101 @@ void eliminarLibro() {
         cout << "\n[ERROR] No se encontró ningún libro con el código proporcionado.\n";
         return;
     } else {
+        for (int i = 0; i < prestamos.size(); ++i) {
+            if (prestamos[i].codigoLibro == codigoBusqueda) {
+                cout << "\n[ERROR] No se puede eliminar el libro porque tiene préstamos activos.\n";
+                return;
+            }
+        }
+
         libros.erase(libros.begin() + indice);
 
         cout << "\n[INFO] ¡Libro eliminado exitosamente!\n";
     }
 
+}
+
+// CRUD de Estudiantes
+void registrarEstudiante() {
+    cout << "\n=== REGISTRO DE NUEVO ESTUDIANTE ===\n";
+    Estudiante nuevoEstudiante;
+    bool carnetValido = false;
+
+    do {
+        cout << "Ingrese los nombres del estudiante: ";
+        getline(cin, nuevoEstudiante.nombre);
+
+        if (nuevoEstudiante.nombre.empty()) {
+            cout << "[ERROR] El nombre no puede estar vacío.\n";
+        }
+    } while (nuevoEstudiante.nombre.empty());
+
+    do {
+        cout << "Ingrese los apellidos del estudiante: ";
+        getline(cin, nuevoEstudiante.apellidos);
+
+        if (nuevoEstudiante.apellidos.empty()) {
+            cout << "[ERROR] Los apellidos no pueden estar vacíos.\n";
+        }
+    } while (nuevoEstudiante.apellidos.empty());
+
+    do {
+        cout << "Ingrese el carnet del estudiante: ";
+        getline(cin, nuevoEstudiante.carnet);
+
+        if (nuevoEstudiante.carnet.empty()) {
+            cout << "[ERROR] El carnet no puede estar vacío.\n";
+        } else if (buscarEstudiante(nuevoEstudiante.carnet) != -1) {
+            cout << "[ERROR] El carnet del estudiante ya está registrado (repetido).\n";
+        } else {
+            carnetValido = true;
+        }
+    } while (!carnetValido);
+
+    estudiantes.push_back(nuevoEstudiante);
+
+    cout << "\n[INFO] ¡Estudiante registrado exitosamente!\n";
+
+}
+
+void consultarEstudiantes() {
+    if (!estudiantes.empty()) {
+        cout << "\n=== CONSULTA DE ESTUDIANTES REGISTRADOS ===\n";
+        cout << "------------------------------------------\n";
+        for (int i = 0; i < estudiantes.size(); ++i) {
+            cout << "[Estudiante #" << (i + 1) << "]\n";
+            cout << "Nombres:    " << estudiantes[i].nombre << "\n";
+            cout << "Apellidos:  " << estudiantes[i].apellidos << "\n";
+            cout << "Carnet:     " << estudiantes[i].carnet << "\n";
+            cout << "------------------------------------------\n";
+        }
+    } else {
+        cout << "\n[INFO] No hay estudiantes registrados.\n";
+    }
+}
+
+void buscarEstudianteMenu() {
+    if (estudiantes.empty()) {
+        cout << "\n[INFO] No hay estudiantes registrados para buscar.\n";
+        return;
+    }
+
+    string carnetBusqueda;
+    cout << "\n=== BUSCAR ESTUDIANTE ===\n";
+    cout << "Ingrese el carnet del estudiante: ";
+    getline(cin, carnetBusqueda);
+
+    int indice = buscarEstudiante(carnetBusqueda);
+
+    if (indice == -1) {
+        cout << "\n[ERROR] No se encontró ningún estudiante con el carnet proporcionado.\n";
+        return;
+    }
+
+    cout << "\n[Estudiante encontrado]\n";
+    cout << "Nombres:    " << estudiantes[indice].nombre << "\n";
+    cout << "Apellidos:  " << estudiantes[indice].apellidos << "\n";
+    cout << "Carnet:     " << estudiantes[indice].carnet << "\n";
 }
 
 void modificarEstudiante() {
@@ -458,6 +622,13 @@ void eliminarEstudiante() {
         cout << "\n[ERROR] No se encontró ningún estudiante con el carnet proporcionado.\n";
         return;
     } else {
+        for (int i = 0; i < prestamos.size(); ++i) {
+            if (prestamos[i].carnet == carnetBusqueda) {
+                cout << "\n[ERROR] No se puede eliminar el estudiante porque tiene préstamos activos.\n";
+                return;
+            }
+        }
+
         estudiantes.erase(estudiantes.begin() + indice);
 
         cout << "\n[INFO] ¡Estudiante eliminado exitosamente!\n";
@@ -465,6 +636,7 @@ void eliminarEstudiante() {
 
 }
 
+// Funciones relacionadas a préstamos, devoluciones y stock
 void realizarPrestamo() {
     if (estudiantes.empty() || libros.empty()) {
         cout << "\n[INFO] No hay estudiantes o libros para realizar el préstamo.\n";
@@ -542,7 +714,7 @@ void devolverLibro() {
         return;
     }
 
-    cout << "\n=== DEVOLUCIÓN DE LIBRO ===\n";
+    cout << "\n=== REGISTRO DE DEVOLUCIÓN ===\n";
     string carnetBusqueda, codigoBusqueda;
 
     do {
@@ -573,9 +745,14 @@ void devolverLibro() {
     int indiceEstudiante = buscarEstudiante(carnetBusqueda);
     int indiceLibro = buscarLibro(codigoBusqueda);
 
+    Devolucion nuevaDevolucion;
+    nuevaDevolucion.carnet = carnetBusqueda;
+    nuevaDevolucion.codigoLibro = codigoBusqueda;
+    devoluciones.push_back(nuevaDevolucion);
+
     prestamos.erase(prestamos.begin() + indicePrestamo);
 
-    cout << "\n[INFO] ¡Libro devuelto exitosamente!\n";
+    cout << "\n[INFO] ¡Devolución registrada exitosamente!\n";
     if (indiceEstudiante != -1) {
         cout << "Estudiante: " << estudiantes[indiceEstudiante].nombre << " " << estudiantes[indiceEstudiante].apellidos << "\n";
     }
@@ -586,6 +763,54 @@ void devolverLibro() {
         cout << "Ejemplares actuales disponibles: " << libros[indiceLibro].ejemplares << "\n";
     }
 
+}
+
+void consultarPrestamosYDevoluciones() {
+    cout << "\n=== PRÉSTAMOS ACTIVOS ===\n";
+
+    if (prestamos.empty()) {
+        cout << "[INFO] No hay préstamos activos.\n";
+    } else {
+        cout << "----------------------------------------\n";
+        for (int i = 0; i < prestamos.size(); ++i) {
+            int indiceEstudiante = buscarEstudiante(prestamos[i].carnet);
+            int indiceLibro = buscarLibro(prestamos[i].codigoLibro);
+
+            cout << "[Préstamo #" << (i + 1) << "]\n";
+            cout << "Carnet:     " << prestamos[i].carnet << "\n";
+            if (indiceEstudiante != -1) {
+                cout << "Estudiante: " << estudiantes[indiceEstudiante].nombre << " " << estudiantes[indiceEstudiante].apellidos << "\n";
+            }
+            cout << "Código:     " << prestamos[i].codigoLibro << "\n";
+            if (indiceLibro != -1) {
+                cout << "Libro:      " << libros[indiceLibro].titulo << "\n";
+            }
+            cout << "----------------------------------------\n";
+        }
+    }
+
+    cout << "\n=== DEVOLUCIONES REGISTRADAS ===\n";
+
+    if (devoluciones.empty()) {
+        cout << "[INFO] No hay devoluciones registradas.\n";
+    } else {
+        cout << "----------------------------------------\n";
+        for (int i = 0; i < devoluciones.size(); ++i) {
+            int indiceEstudiante = buscarEstudiante(devoluciones[i].carnet);
+            int indiceLibro = buscarLibro(devoluciones[i].codigoLibro);
+
+            cout << "[Devolución #" << (i + 1) << "]\n";
+            cout << "Carnet:     " << devoluciones[i].carnet << "\n";
+            if (indiceEstudiante != -1) {
+                cout << "Estudiante: " << estudiantes[indiceEstudiante].nombre << " " << estudiantes[indiceEstudiante].apellidos << "\n";
+            }
+            cout << "Código:     " << devoluciones[i].codigoLibro << "\n";
+            if (indiceLibro != -1) {
+                cout << "Libro:      " << libros[indiceLibro].titulo << "\n";
+            }
+            cout << "----------------------------------------\n";
+        }
+    }
 }
 
 void agregarStock() {
