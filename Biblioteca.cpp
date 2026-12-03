@@ -9,7 +9,7 @@
 
 using namespace std;
 
-int opcion, opcionCat;
+int opcion;
 
 int obtenerAnioActual() {
     time_t ahora = time(nullptr);
@@ -108,29 +108,18 @@ int main() {
         cin.ignore(1000, '\n');
 
         switch (opcion) {
-            case 1:
-                system("cls");
-                menuLibros();
-                system("cls");
-                break;
-            case 2:
-                system("cls");
-                menuEstudiantes();
-                system("cls");
-                break;
-            case 3: realizarPrestamo(); pausarYLimpiar(); break;
-            case 4: realizarDevolucion(); pausarYLimpiar(); break;
-            case 5: consultarPrestamosYDevoluciones(); pausarYLimpiar(); break;
-            case 6:
-                system("cls");
-                menuReportes();
-                system("cls");
-                break;
+            case 1: menuLibros(); break;
+            case 2: menuEstudiantes(); break;
+            case 3: realizarPrestamo(); break;
+            case 4: realizarDevolucion(); break;
+            case 5: consultarPrestamosYDevoluciones(); break;
+            case 6: menuReportes(); break;
             case 7: cout << "\n[INFO] Saliendo del sistema...\n"; break;
-            default:
-                cout << "\n[ERROR] Opción no válida.\n";
-                pausarYLimpiar();
-                break;
+            default: cout << "\n[ERROR] Opción no válida.\n"; break;
+        }
+
+        if (opcion != 7) {
+            pausarYLimpiar();
         }
     } while (opcion != 7);
     return 0;
@@ -167,6 +156,8 @@ void mostrarMenuLibros() {
 
 void menuLibros() {
     int opcionLibros = 0;
+
+    system("cls");
 
     do {
         mostrarMenuLibros();
@@ -207,21 +198,10 @@ void mostrarMenuEstudiantes() {
     cout << "\n========================================\n";
 }
 
-void mostrarMenuReportes() {
-    cout << "\n========================================";
-    cout << "\n             MENÚ DE REPORTES           ";
-    cout << "\n========================================\n";
-    cout << "1. Ver libros con 0 existencias\n";
-    cout << "2. Ver libros más prestados\n";
-    cout << "3. Cantidad de libros por categoría\n";
-    cout << "4. Cantidad de estudiantes registrados en el sistema\n";
-    cout << "5. Cantidad de usuarios con préstamos activos\n";
-    cout << "6. Volver al menú principal";
-    cout << "\n========================================\n";
-}
-
 void menuEstudiantes() {
     int opcionEstudiantes = 0;
+
+    system("cls");
 
     do {
         mostrarMenuEstudiantes();
@@ -248,8 +228,23 @@ void menuEstudiantes() {
     } while (opcionEstudiantes != 6);
 }
 
+void mostrarMenuReportes() {
+    cout << "\n========================================";
+    cout << "\n             MENÚ DE REPORTES           ";
+    cout << "\n========================================\n";
+    cout << "1. Ver libros con 0 existencias\n";
+    cout << "2. Ver libros más prestados\n";
+    cout << "3. Cantidad de libros por categoría\n";
+    cout << "4. Cantidad de estudiantes registrados en el sistema\n";
+    cout << "5. Cantidad de usuarios con préstamos activos\n";
+    cout << "6. Volver al menú principal";
+    cout << "\n========================================\n";
+}
+
 void menuReportes() {
     int opcionReportes = 0;
+
+    system("cls");
 
     do {
         mostrarMenuReportes();
@@ -306,6 +301,112 @@ int buscarPrestamo(string carnet, string codigoLibro) {
     return -1;
 }
 
+int solicitarTipoModificacion() {
+    int opcionModificacion = 0;
+
+    do {
+        cout << "\n¿Qué desea modificar?\n";
+        cout << "1. Todo el registro\n";
+        cout << "2. Un dato específico\n";
+        cout << "3. Cancelar\n";
+        cout << "Opción: ";
+        cin >> opcionModificacion;
+
+        cin.clear();
+        cin.ignore(1000, '\n');
+
+        if (opcionModificacion < 1 || opcionModificacion > 3) {
+            cout << "[ERROR] Opción no válida.\n";
+        }
+    } while (opcionModificacion < 1 || opcionModificacion > 3);
+
+    return opcionModificacion;
+}
+
+void solicitarCategoriaLibro(string categoria) {
+    int opcionCategoria = 0;
+
+    do {
+        cout << "\nSeleccione la categoría del libro:\n";
+        cout << "1. Ficción\n";
+        cout << "2. No Ficción\n";
+        cout << "3. Ciencia\n";
+        cout << "4. Historia\n";
+        cout << "5. Tecnología\n";
+        cout << "6. Otra\n";
+        cout << "Ingrese una opción (1-6): ";
+        cin >> opcionCategoria;
+
+        cin.clear();
+        cin.ignore(1000, '\n');
+
+        switch (opcionCategoria) {
+            case 1: categoria = "Ficción"; break;
+            case 2: categoria = "No Ficción"; break;
+            case 3: categoria = "Ciencia"; break;
+            case 4: categoria = "Historia"; break;
+            case 5: categoria = "Tecnología"; break;
+            case 6: categoria = "Otra"; break;
+            default:
+                cout << "[ERROR] Debe elegir un número del 1 al 6.\n";
+                break;
+        }
+    } while (opcionCategoria < 1 || opcionCategoria > 6);
+}
+
+void solicitarTotalEjemplaresLibro(int indice, Libro libro) {
+    int prestamosActivos = 0;
+
+    for (int i = 0; i < prestamos.size(); ++i) {
+        if (prestamos[i].codigoLibro == libros[indice].codigo) {
+            prestamosActivos++;
+        }
+    }
+
+    cout << "Ejemplares totales actuales: " << (libros[indice].ejemplares + prestamosActivos) << "\n";
+    cout << "En préstamo: " << prestamosActivos << " | Disponibles: " << libros[indice].ejemplares << "\n";
+
+    int totalEjemplares = 0;
+
+    do {
+        cout << "Nueva cantidad total de ejemplares: ";
+        cin >> totalEjemplares;
+
+        cin.clear();
+        cin.ignore(1000, '\n');
+
+        if (totalEjemplares <= 0) {
+            cout << "[ERROR] La cantidad debe ser mayor a cero.\n";
+        } else if (totalEjemplares < prestamosActivos) {
+            cout << "[ERROR] No puede ser menor a los " << prestamosActivos << " ejemplares en préstamo.\n";
+        }
+    } while (totalEjemplares <= 0 || totalEjemplares < prestamosActivos);
+
+    libro.ejemplares = totalEjemplares - prestamosActivos;
+}
+
+void solicitarNombresEstudiante(string nombres, string mensaje) {
+    do {
+        cout << mensaje;
+        getline(cin, nombres);
+
+        if (nombres.empty()) {
+            cout << "[ERROR] El nombre no puede estar vacío.\n";
+        }
+    } while (nombres.empty());
+}
+
+void solicitarApellidosEstudiante(string apellidos, string mensaje) {
+    do {
+        cout << mensaje;
+        getline(cin, apellidos);
+
+        if (apellidos.empty()) {
+            cout << "[ERROR] Los apellidos no pueden estar vacíos.\n";
+        }
+    } while (apellidos.empty());
+}
+
 // CRUD de Libros
 void registrarLibro() {
     system("cls");
@@ -353,31 +454,7 @@ void registrarLibro() {
         }
     } while (nuevoLibro.anio <= 0 || nuevoLibro.anio > anioActual);
 
-    do {
-        cout << "\nSeleccione la categoría del libro:\n";
-        cout << "1. Ficción\n";
-        cout << "2. No Ficción\n";
-        cout << "3. Ciencia\n";
-        cout << "4. Historia\n";
-        cout << "5. Tecnología\n";
-        cout << "6. Otra\n";
-        cout << "Ingrese una opción (1-6): ";
-        cin >> opcionCat;
-        cin.clear();
-        cin.ignore(1000, '\n');
-
-        switch (opcionCat) {
-            case 1: nuevoLibro.categoria = "Ficción"; break;
-            case 2: nuevoLibro.categoria = "No Ficción"; break;
-            case 3: nuevoLibro.categoria = "Ciencia"; break;
-            case 4: nuevoLibro.categoria = "Historia"; break;
-            case 5: nuevoLibro.categoria = "Tecnología"; break;
-            case 6: nuevoLibro.categoria = "Otra"; break;
-            default:
-                cout << "[ERROR] Debe elegir un número del 1 al 6.\n";
-                break;
-        }
-    } while (opcionCat < 1 || opcionCat > 6);
+    solicitarCategoriaLibro(nuevoLibro.categoria);
 
     do {
         cout << "Ingrese la cantidad de ejemplares: ";
@@ -468,81 +545,119 @@ void modificarLibro() {
         return;
     }
 
-    cout << "\n--- Ingrese los nuevos datos del libro ---\n";
-    Libro libroModificado = libros[indice];
+    cout << "\n[Datos actuales del libro]\n";
+    cout << "Código:     " << libros[indice].codigo << "\n";
+    cout << "Título:     " << libros[indice].titulo << "\n";
+    cout << "Autor:      " << libros[indice].autor << "\n";
+    cout << "Año:        " << libros[indice].anio << "\n";
+    cout << "Categoría:  " << libros[indice].categoria << "\n";
+    cout << "Ejemplares: " << libros[indice].ejemplares << "\n";
 
-    do {
-        cout << "Nuevo título: ";
-        getline(cin, libroModificado.titulo);
-        if (libroModificado.titulo.empty()) {
-            cout << "[ERROR] El título no puede estar vacío.\n";
-        }
-    } while (libroModificado.titulo.empty());
+    int tipoModificacion = solicitarTipoModificacion();
 
-    do {
-        cout << "Nuevo autor: ";
-        getline(cin, libroModificado.autor);
-        if (libroModificado.autor.empty()) {
-            cout << "[ERROR] El autor no puede estar vacío.\n";
-        }
-    } while (libroModificado.autor.empty());
-
-    do {
-        cout << "Nuevo año de publicación: ";
-        cin >> libroModificado.anio;
-        cin.clear();
-        cin.ignore(1000, '\n');
-        if (libroModificado.anio <= 0 || libroModificado.anio > anioActual) {
-            cout << "[ERROR] Ingrese un año válido.\n";
-        }
-    } while (libroModificado.anio <= 0 || libroModificado.anio > anioActual);
-
-    do {
-        cout << "\nSeleccione la nueva categoría:\n";
-        cout << "1. Ficción\n2. No Ficción\n3. Ciencia\n4. Historia\n5. Tecnología\n6. Otra\n";
-        cout << "Opción: ";
-        cin >> opcionCat;
-        cin.clear();
-        cin.ignore(1000, '\n');
-
-        switch (opcionCat) {
-            case 1: libroModificado.categoria = "Ficción"; break;
-            case 2: libroModificado.categoria = "No Ficción"; break;
-            case 3: libroModificado.categoria = "Ciencia"; break;
-            case 4: libroModificado.categoria = "Historia"; break;
-            case 5: libroModificado.categoria = "Tecnología"; break;
-            case 6: libroModificado.categoria = "Otra"; break;
-            default:
-                cout << "[ERROR] Opción no válida.\n";
-                break;
-        }
-    } while (opcionCat < 1 || opcionCat > 6);
-
-    int prestamosActivos = 0;
-    for (int i = 0; i < prestamos.size(); ++i) {
-        if (prestamos[i].codigoLibro == libros[indice].codigo) {
-            prestamosActivos++;
-        }
+    if (tipoModificacion == 3) {
+        cout << "\n[INFO] Modificación cancelada.\n";
+        return;
     }
 
-    cout << "Ejemplares totales actuales: " << (libros[indice].ejemplares + prestamosActivos) << "\n";
-    cout << "En préstamo: " << prestamosActivos << " | Disponibles: " << libros[indice].ejemplares << "\n";
+    Libro libroModificado = libros[indice];
 
-    int totalEjemplares = 0;
-    do {
-        cout << "Nueva cantidad total de ejemplares: ";
-        cin >> totalEjemplares;
-        cin.clear();
-        cin.ignore(1000, '\n');
+    if (tipoModificacion == 1) {
+        cout << "\n--- Ingrese los nuevos datos del libro ---\n";
 
-        if (totalEjemplares <= 0) {
-            cout << "[ERROR] La cantidad debe ser mayor a cero.\n";
-        } else if (totalEjemplares < prestamosActivos) {
-            cout << "[ERROR] No puede ser menor a los " << prestamosActivos << " ejemplares en préstamo.\n";
+        do {
+            cout << "Nuevo título: ";
+            getline(cin, libroModificado.titulo);
+            if (libroModificado.titulo.empty()) {
+                cout << "[ERROR] El título no puede estar vacío.\n";
+            }
+        } while (libroModificado.titulo.empty());
+
+        do {
+            cout << "Nuevo autor: ";
+            getline(cin, libroModificado.autor);
+            if (libroModificado.autor.empty()) {
+                cout << "[ERROR] El autor no puede estar vacío.\n";
+            }
+        } while (libroModificado.autor.empty());
+
+        do {
+            cout << "Nuevo año de publicación: ";
+            cin >> libroModificado.anio;
+            cin.clear();
+            cin.ignore(1000, '\n');
+            if (libroModificado.anio <= 0 || libroModificado.anio > anioActual) {
+                cout << "[ERROR] Ingrese un año válido.\n";
+            }
+        } while (libroModificado.anio <= 0 || libroModificado.anio > anioActual);
+
+        solicitarCategoriaLibro(libroModificado.categoria);
+        solicitarTotalEjemplaresLibro(indice, libroModificado);
+    } else {
+        int datoModificar = 0;
+
+        do {
+            cout << "\n¿Qué dato desea modificar?\n";
+            cout << "1. Título\n";
+            cout << "2. Autor\n";
+            cout << "3. Año de publicación\n";
+            cout << "4. Categoría\n";
+            cout << "5. Ejemplares\n";
+            cout << "6. Cancelar\n";
+            cout << "Opción: ";
+            cin >> datoModificar;
+
+            cin.clear();
+            cin.ignore(1000, '\n');
+
+            if (datoModificar < 1 || datoModificar > 6) {
+                cout << "[ERROR] Opción no válida.\n";
+            }
+        } while (datoModificar < 1 || datoModificar > 6);
+
+        if (datoModificar == 6) {
+            cout << "\n[INFO] Modificación cancelada.\n";
+            return;
         }
-    } while (totalEjemplares <= 0 || totalEjemplares < prestamosActivos);
 
-    libroModificado.ejemplares = totalEjemplares - prestamosActivos;
+        switch (datoModificar) {
+            case 1:
+                do {
+                    cout << "Nuevo título: ";
+                    getline(cin, libroModificado.titulo);
+                    if (libroModificado.titulo.empty()) {
+                        cout << "[ERROR] El título no puede estar vacío.\n";
+                    }
+                } while (libroModificado.titulo.empty());
+                break;
+            case 2:
+                do {
+                    cout << "Nuevo autor: ";
+                    getline(cin, libroModificado.autor);
+                    if (libroModificado.autor.empty()) {
+                        cout << "[ERROR] El autor no puede estar vacío.\n";
+                    }
+                } while (libroModificado.autor.empty());
+                break;
+            case 3:
+                do {
+                    cout << "Nuevo año de publicación: ";
+                    cin >> libroModificado.anio;
+                    cin.clear();
+                    cin.ignore(1000, '\n');
+                    if (libroModificado.anio <= 0 || libroModificado.anio > anioActual) {
+                        cout << "[ERROR] Ingrese un año válido.\n";
+                    }
+                } while (libroModificado.anio <= 0 || libroModificado.anio > anioActual);
+                break;
+            case 4:
+                solicitarCategoriaLibro(libroModificado.categoria);
+                break;
+            case 5:
+                solicitarTotalEjemplaresLibro(indice, libroModificado);
+                break;
+        }
+    }
 
     libros[indice] = libroModificado;
 
@@ -595,23 +710,8 @@ void registrarEstudiante() {
     Estudiante nuevoEstudiante;
     bool carnetValido = false;
 
-    do {
-        cout << "Ingrese los nombres del estudiante: ";
-        getline(cin, nuevoEstudiante.nombre);
-
-        if (nuevoEstudiante.nombre.empty()) {
-            cout << "[ERROR] El nombre no puede estar vacío.\n";
-        }
-    } while (nuevoEstudiante.nombre.empty());
-
-    do {
-        cout << "Ingrese los apellidos del estudiante: ";
-        getline(cin, nuevoEstudiante.apellidos);
-
-        if (nuevoEstudiante.apellidos.empty()) {
-            cout << "[ERROR] Los apellidos no pueden estar vacíos.\n";
-        }
-    } while (nuevoEstudiante.apellidos.empty());
+    solicitarNombresEstudiante(nuevoEstudiante.nombre, "Ingrese los nombres del estudiante: ");
+    solicitarApellidosEstudiante(nuevoEstudiante.apellidos, "Ingrese los apellidos del estudiante: ");
 
     do {
         cout << "Ingrese el carnet del estudiante: ";
@@ -698,24 +798,58 @@ void modificarEstudiante() {
         return;
     }
 
-    cout << "\n--- Ingrese los nuevos datos del estudiante ---\n";
+    cout << "\n[Datos actuales del estudiante]\n";
+    cout << "Nombres:    " << estudiantes[indice].nombre << "\n";
+    cout << "Apellidos:  " << estudiantes[indice].apellidos << "\n";
+    cout << "Carnet:     " << estudiantes[indice].carnet << "\n";
+
+    int tipoModificacion = solicitarTipoModificacion();
+
+    if (tipoModificacion == 3) {
+        cout << "\n[INFO] Modificación cancelada.\n";
+        return;
+    }
+
     Estudiante estudianteModificado = estudiantes[indice];
 
-    do {
-        cout << "Nuevos nombres: ";
-        getline(cin, estudianteModificado.nombre);
-        if (estudianteModificado.nombre.empty()) {
-            cout << "[ERROR] El nombre no puede estar vacío.\n";
-        }
-    } while (estudianteModificado.nombre.empty());
+    if (tipoModificacion == 1) {
+        cout << "\n--- Ingrese los nuevos datos del estudiante ---\n";
 
-    do {
-        cout << "Nuevos apellidos: ";
-        getline(cin, estudianteModificado.apellidos);
-        if (estudianteModificado.apellidos.empty()) {
-            cout << "[ERROR] Los apellidos no pueden estar vacíos.\n";
+        solicitarNombresEstudiante(estudianteModificado.nombre, "Nuevos nombres: ");
+        solicitarApellidosEstudiante(estudianteModificado.apellidos, "Nuevos apellidos: ");
+    } else {
+        int datoModificar = 0;
+
+        do {
+            cout << "\n¿Qué dato desea modificar?\n";
+            cout << "1. Nombres\n";
+            cout << "2. Apellidos\n";
+            cout << "3. Cancelar\n";
+            cout << "Opción: ";
+            cin >> datoModificar;
+
+            cin.clear();
+            cin.ignore(1000, '\n');
+
+            if (datoModificar < 1 || datoModificar > 3) {
+                cout << "[ERROR] Opción no válida.\n";
+            }
+        } while (datoModificar < 1 || datoModificar > 3);
+
+        if (datoModificar == 3) {
+            cout << "\n[INFO] Modificación cancelada.\n";
+            return;
         }
-    } while (estudianteModificado.apellidos.empty());
+
+        switch (datoModificar) {
+            case 1:
+                solicitarNombresEstudiante(estudianteModificado.nombre, "Nuevos nombres: ");
+                break;
+            case 2:
+                solicitarApellidosEstudiante(estudianteModificado.apellidos, "Nuevos apellidos: ");
+                break;
+        }
+    }
 
     estudiantes[indice] = estudianteModificado;
 
