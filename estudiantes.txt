@@ -6,3 +6,4 @@ Laura Isabel|Gómez Rodríguez|20240005
 Diego Alejandro|Fernández Castro|20240006
 Valeria Nicole|Torres Méndez|20240007
 Luis Fernando|Morales Guzmán|20240008
+Nuevo|Estudiante|20240009

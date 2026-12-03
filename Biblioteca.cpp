@@ -323,7 +323,7 @@ int solicitarTipoModificacion() {
     return opcionModificacion;
 }
 
-void solicitarCategoriaLibro(string categoria) {
+void solicitarCategoriaLibro(string &categoria) {
     int opcionCategoria = 0;
 
     do {
@@ -354,7 +354,7 @@ void solicitarCategoriaLibro(string categoria) {
     } while (opcionCategoria < 1 || opcionCategoria > 6);
 }
 
-void solicitarTotalEjemplaresLibro(int indice, Libro libro) {
+void solicitarTotalEjemplaresLibro(int indice, Libro &libro) {
     int prestamosActivos = 0;
 
     for (int i = 0; i < prestamos.size(); ++i) {
@@ -385,7 +385,7 @@ void solicitarTotalEjemplaresLibro(int indice, Libro libro) {
     libro.ejemplares = totalEjemplares - prestamosActivos;
 }
 
-void solicitarNombresEstudiante(string nombres, string mensaje) {
+void solicitarNombresEstudiante(string &nombres, string mensaje) {
     do {
         cout << mensaje;
         getline(cin, nombres);
@@ -396,7 +396,7 @@ void solicitarNombresEstudiante(string nombres, string mensaje) {
     } while (nombres.empty());
 }
 
-void solicitarApellidosEstudiante(string apellidos, string mensaje) {
+void solicitarApellidosEstudiante(string &apellidos, string mensaje) {
     do {
         cout << mensaje;
         getline(cin, apellidos);

@@ -3,7 +3,7 @@ LIB002|El Principito|Antoine de Saint-Exupéry|Ficción|1943|8
 LIB003|Sapiens: De animales a dioses|Yuval Noah Harari|Historia|2011|3
 LIB004|Breves respuestas a las grandes preguntas|Stephen Hawking|Ciencia|2018|3
 LIB005|Clean Code: Manual de estilo para el desarrollo ágil de software|Robert C. Martin|Tecnología|2008|5
-LIB006|1984|George Orwell|Ficción|1949|5
 LIB007|Introducción a los algoritmos|Thomas H. Cormen|Tecnología|2009|1
 LIB008|Hábitos atómicos|James Clear|No Ficción|2018|7
-LIB009|El arte de la guerra|Sun Tzu|Historia|500|4
+LIB009|El arte de la guerra|Sun Tzu|Historia|500|5
+LIB010|Nuevo Libro|Anonimo|Tecnología|2004|1
