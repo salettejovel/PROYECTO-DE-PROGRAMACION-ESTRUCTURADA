@@ -78,6 +78,14 @@ void realizarDevolucion();
 void consultarPrestamosYDevoluciones();
 void agregarStock();
 
+void mostrarMenuReportes();
+void menuReportes();
+void reporteLibrosSinExistencias();
+void reporteLibrosMasPrestados();
+void reporteLibrosPorCategoria();
+void reporteCantidadEstudiantes();
+void reporteUsuariosConPrestamosActivos();
+
 void cargarDatos();
 void guardarDatos();
 void pausarYLimpiar();
@@ -93,7 +101,7 @@ int main() {
     do {
         mostrarMenu();
 
-        cout << "Seleccione una opción (1-6): ";
+        cout << "Seleccione una opción (1-7): ";
         cin >> opcion;
 
         cin.clear();
@@ -113,13 +121,18 @@ int main() {
             case 3: realizarPrestamo(); pausarYLimpiar(); break;
             case 4: realizarDevolucion(); pausarYLimpiar(); break;
             case 5: consultarPrestamosYDevoluciones(); pausarYLimpiar(); break;
-            case 6: cout << "\n[INFO] Saliendo del sistema...\n"; break;
+            case 6:
+                system("cls");
+                menuReportes();
+                system("cls");
+                break;
+            case 7: cout << "\n[INFO] Saliendo del sistema...\n"; break;
             default:
                 cout << "\n[ERROR] Opción no válida.\n";
                 pausarYLimpiar();
                 break;
         }
-    } while (opcion != 6);
+    } while (opcion != 7);
     return 0;
 }
 
@@ -133,7 +146,8 @@ void mostrarMenu() {
     cout << "3. Registrar préstamo\n";
     cout << "4. Registrar devolución\n";
     cout << "5. Consultar préstamos y devoluciones\n";
-    cout << "6. Salir";
+    cout << "6. Mostrar reportes\n";
+    cout << "7. Salir";
     cout << "\n========================================\n";
 }
 
@@ -193,6 +207,19 @@ void mostrarMenuEstudiantes() {
     cout << "\n========================================\n";
 }
 
+void mostrarMenuReportes() {
+    cout << "\n========================================";
+    cout << "\n             MENÚ DE REPORTES           ";
+    cout << "\n========================================\n";
+    cout << "1. Ver libros con 0 existencias\n";
+    cout << "2. Ver libros más prestados\n";
+    cout << "3. Cantidad de libros por categoría\n";
+    cout << "4. Cantidad de estudiantes registrados en el sistema\n";
+    cout << "5. Cantidad de usuarios con préstamos activos\n";
+    cout << "6. Volver al menú principal";
+    cout << "\n========================================\n";
+}
+
 void menuEstudiantes() {
     int opcionEstudiantes = 0;
 
@@ -219,6 +246,34 @@ void menuEstudiantes() {
             pausarYLimpiar();
         }
     } while (opcionEstudiantes != 6);
+}
+
+void menuReportes() {
+    int opcionReportes = 0;
+
+    do {
+        mostrarMenuReportes();
+
+        cout << "Seleccione una opción (1-6): ";
+        cin >> opcionReportes;
+
+        cin.clear();
+        cin.ignore(1000, '\n');
+
+        switch (opcionReportes) {
+            case 1: reporteLibrosSinExistencias(); break;
+            case 2: reporteLibrosMasPrestados(); break;
+            case 3: reporteLibrosPorCategoria(); break;
+            case 4: reporteCantidadEstudiantes(); break;
+            case 5: reporteUsuariosConPrestamosActivos(); break;
+            case 6: break;
+            default: cout << "\n[ERROR] Opción no válida.\n";
+        }
+
+        if (opcionReportes != 6) {
+            pausarYLimpiar();
+        }
+    } while (opcionReportes != 6);
 }
 
 // Funciones de utilería (se usan en varias funciones)
@@ -933,6 +988,195 @@ void agregarStock() {
         cout << "El nuevo stock de '" << libros[indice].titulo << "' es de " << libros[indice].ejemplares << " ejemplares.\n";
     }
 
+}
+
+// Reportes del sistema
+void reporteLibrosSinExistencias() {
+    system("cls");
+
+    cout << "\n=== LIBROS CON 0 EXISTENCIAS ===\n";
+
+    int cantidad = 0;
+
+    for (int i = 0; i < libros.size(); ++i) {
+        if (libros[i].ejemplares == 0) {
+            if (cantidad == 0) {
+                cout << "----------------------------------------\n";
+            }
+
+            cantidad++;
+            cout << "[Libro #" << cantidad << "]\n";
+            cout << "Código:     " << libros[i].codigo << "\n";
+            cout << "Título:     " << libros[i].titulo << "\n";
+            cout << "Autor:      " << libros[i].autor << "\n";
+            cout << "Categoría:  " << libros[i].categoria << "\n";
+            cout << "Año:        " << libros[i].anio << "\n";
+            cout << "----------------------------------------\n";
+        }
+    }
+
+    if (cantidad == 0) {
+        cout << "[INFO] No hay libros con 0 existencias disponibles.\n";
+    } else {
+        cout << "Total de libros sin existencias: " << cantidad << "\n";
+    }
+}
+
+void reporteLibrosMasPrestados() {
+    system("cls");
+
+    cout << "\n=== LIBROS MÁS PRESTADOS ===\n";
+
+    struct ConteoLibro {
+        string codigo;
+        string titulo;
+        int veces;
+    };
+
+    vector<ConteoLibro> conteos;
+
+    for (int i = 0; i < libros.size(); ++i) {
+        int veces = 0;
+
+        for (int j = 0; j < prestamos.size(); ++j) {
+            if (prestamos[j].codigoLibro == libros[i].codigo) {
+                veces++;
+            }
+        }
+
+        for (int j = 0; j < devoluciones.size(); ++j) {
+            if (devoluciones[j].codigoLibro == libros[i].codigo) {
+                veces++;
+            }
+        }
+
+        if (veces > 0) {
+            ConteoLibro conteo;
+            conteo.codigo = libros[i].codigo;
+            conteo.titulo = libros[i].titulo;
+            conteo.veces = veces;
+            conteos.push_back(conteo);
+        }
+    }
+
+    if (conteos.empty()) {
+        cout << "[INFO] No hay préstamos registrados todavía.\n";
+        return;
+    }
+
+    // Ordenamiento descendente por cantidad de préstamos
+    for (int i = 0; i < conteos.size() - 1; ++i) {
+        for (int j = 0; j < conteos.size() - 1 - i; ++j) {
+            if (conteos[j].veces < conteos[j + 1].veces) {
+                ConteoLibro temporal = conteos[j];
+                conteos[j] = conteos[j + 1];
+                conteos[j + 1] = temporal;
+            }
+        }
+    }
+
+    cout << "----------------------------------------\n";
+    for (int i = 0; i < conteos.size(); ++i) {
+        cout << (i + 1) << ". " << conteos[i].titulo << "\n";
+        cout << "   Código: " << conteos[i].codigo
+             << " | Veces prestado: " << conteos[i].veces << "\n";
+    }
+    cout << "----------------------------------------\n";
+}
+
+void reporteLibrosPorCategoria() {
+    system("cls");
+
+    cout << "\n=== CANTIDAD DE LIBROS POR CATEGORÍA ===\n";
+
+    if (libros.empty()) {
+        cout << "[INFO] No hay libros registrados.\n";
+        return;
+    }
+
+    vector<string> categorias;
+    vector<int> cantidades;
+    vector<int> ejemplaresDisponibles;
+
+    for (int i = 0; i < libros.size(); ++i) {
+        int posicion = -1;
+
+        for (int j = 0; j < categorias.size(); ++j) {
+            if (categorias[j] == libros[i].categoria) {
+                posicion = j;
+                break;
+            }
+        }
+
+        if (posicion == -1) {
+            categorias.push_back(libros[i].categoria);
+            cantidades.push_back(1);
+            ejemplaresDisponibles.push_back(libros[i].ejemplares);
+        } else {
+            cantidades[posicion]++;
+            ejemplaresDisponibles[posicion] += libros[i].ejemplares;
+        }
+    }
+
+    cout << "----------------------------------------\n";
+    for (int i = 0; i < categorias.size(); ++i) {
+        cout << categorias[i] << ":\n";
+        cout << "  Libros registrados:     " << cantidades[i] << "\n";
+        cout << "  Ejemplares disponibles: " << ejemplaresDisponibles[i] << "\n";
+        cout << "----------------------------------------\n";
+    }
+
+    cout << "Total de libros registrados: " << libros.size() << "\n";
+}
+
+void reporteCantidadEstudiantes() {
+    system("cls");
+
+    cout << "\n=== CANTIDAD DE ESTUDIANTES REGISTRADOS ===\n";
+    cout << "----------------------------------------\n";
+    cout << "Total de estudiantes en el sistema: " << estudiantes.size() << "\n";
+    cout << "----------------------------------------\n";
+}
+
+void reporteUsuariosConPrestamosActivos() {
+    system("cls");
+
+    cout << "\n=== USUARIOS CON PRÉSTAMOS ACTIVOS ===\n";
+
+    vector<string> carnets;
+
+    for (int i = 0; i < prestamos.size(); ++i) {
+        bool yaRegistrado = false;
+
+        for (int j = 0; j < carnets.size(); ++j) {
+            if (carnets[j] == prestamos[i].carnet) {
+                yaRegistrado = true;
+                break;
+            }
+        }
+
+        if (!yaRegistrado) {
+            carnets.push_back(prestamos[i].carnet);
+        }
+    }
+
+    cout << "----------------------------------------\n";
+    cout << "Cantidad de usuarios con préstamos activos: " << carnets.size() << "\n";
+    cout << "----------------------------------------\n";
+
+    if (!carnets.empty()) {
+        cout << "Detalle:\n";
+        for (int i = 0; i < carnets.size(); ++i) {
+            int indice = buscarEstudiante(carnets[i]);
+
+            cout << "- Carnet: " << carnets[i];
+            if (indice != -1) {
+                cout << " | " << estudiantes[indice].nombre << " " << estudiantes[indice].apellidos;
+            }
+            cout << "\n";
+        }
+        cout << "----------------------------------------\n";
+    }
 }
 
 // Persistencia: un registro por línea, campos separados por '|'
