@@ -19,6 +19,12 @@ int obtenerAnioActual() {
 
 const int anioActual = obtenerAnioActual();
 
+void pausarYLimpiar() {
+    cout.flush();
+    system("pause");
+    system("cls");
+}
+
 struct Libro {
     string codigo;
     string titulo;
@@ -74,12 +80,15 @@ void agregarStock();
 
 void cargarDatos();
 void guardarDatos();
+void pausarYLimpiar();
 
 int main() {
     SetConsoleOutputCP(CP_UTF8);
     SetConsoleCP(CP_UTF8);
 
     cargarDatos();
+
+    system("cls");
 
     do {
         mostrarMenu();
@@ -91,13 +100,24 @@ int main() {
         cin.ignore(1000, '\n');
 
         switch (opcion) {
-            case 1: menuLibros(); break;
-            case 2: menuEstudiantes(); break;
-            case 3: realizarPrestamo(); break;
-            case 4: realizarDevolucion(); break;
-            case 5: consultarPrestamosYDevoluciones(); break;
+            case 1:
+                system("cls");
+                menuLibros();
+                system("cls");
+                break;
+            case 2:
+                system("cls");
+                menuEstudiantes();
+                system("cls");
+                break;
+            case 3: realizarPrestamo(); pausarYLimpiar(); break;
+            case 4: realizarDevolucion(); pausarYLimpiar(); break;
+            case 5: consultarPrestamosYDevoluciones(); pausarYLimpiar(); break;
             case 6: cout << "\n[INFO] Saliendo del sistema...\n"; break;
-            default: cout << "\n[ERROR] Opción no válida.\n";
+            default:
+                cout << "\n[ERROR] Opción no válida.\n";
+                pausarYLimpiar();
+                break;
         }
     } while (opcion != 6);
     return 0;
@@ -153,6 +173,10 @@ void menuLibros() {
             case 7: break;
             default: cout << "\n[ERROR] Opción no válida.\n";
         }
+
+        if (opcionLibros != 7) {
+            pausarYLimpiar();
+        }
     } while (opcionLibros != 7);
 }
 
@@ -190,11 +214,47 @@ void menuEstudiantes() {
             case 6: break;
             default: cout << "\n[ERROR] Opción no válida.\n";
         }
+
+        if (opcionEstudiantes != 6) {
+            pausarYLimpiar();
+        }
     } while (opcionEstudiantes != 6);
+}
+
+// Funciones de utilería (se usan en varias funciones)
+int buscarLibro(string codigo) {
+    for (int i = 0; i < libros.size(); ++i) {
+        // Si se encuentra un libro, se devuelve su índice
+        if (libros[i].codigo == codigo) {
+            return i;
+        }
+    }
+    // Si no se encuentra, se devuelve -1
+    return -1;
+}
+
+int buscarEstudiante(string carnet) {
+    for (int i = 0; i < estudiantes.size(); ++i) {
+        if (estudiantes[i].carnet == carnet) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+int buscarPrestamo(string carnet, string codigoLibro) {
+    for (int i = 0; i < prestamos.size(); ++i) {
+        if (prestamos[i].carnet == carnet && prestamos[i].codigoLibro == codigoLibro) {
+            return i;
+        }
+    }
+    return -1;
 }
 
 // CRUD de Libros
 void registrarLibro() {
+    system("cls");
+
     cout << "\n=== REGISTRO DE NUEVO LIBRO ===\n";
     Libro nuevoLibro;
 
@@ -284,6 +344,8 @@ void registrarLibro() {
 }
 
 void consultarLibros() {
+    system("cls");
+
     if (!libros.empty()) {
         cout << "\n=== CONSULTA DE LIBROS REGISTRADOS ===\n";
         cout << "----------------------------------------\n";
@@ -303,6 +365,8 @@ void consultarLibros() {
 }
 
 void buscarLibroMenu() {
+    system("cls");
+
     if (libros.empty()) {
         cout << "\n[INFO] No hay libros registrados para buscar.\n";
         return;
@@ -330,6 +394,8 @@ void buscarLibroMenu() {
 }
 
 void modificarLibro() {
+    system("cls");
+
     if (libros.empty()) {
         cout << "\n[INFO] No hay libros registrados para modificar.\n";
         return;
@@ -432,6 +498,8 @@ void modificarLibro() {
 }
 
 void eliminarLibro() {
+    system("cls");
+
     if (libros.empty()) {
         cout << "\n[INFO] No hay libros registrados para eliminar.\n";
         return;
@@ -466,6 +534,8 @@ void eliminarLibro() {
 
 // CRUD de Estudiantes
 void registrarEstudiante() {
+    system("cls");
+
     cout << "\n=== REGISTRO DE NUEVO ESTUDIANTE ===\n";
     Estudiante nuevoEstudiante;
     bool carnetValido = false;
@@ -510,6 +580,8 @@ void registrarEstudiante() {
 }
 
 void consultarEstudiantes() {
+    system("cls");
+
     if (!estudiantes.empty()) {
         cout << "\n=== CONSULTA DE ESTUDIANTES REGISTRADOS ===\n";
         cout << "------------------------------------------\n";
@@ -526,6 +598,8 @@ void consultarEstudiantes() {
 }
 
 void buscarEstudianteMenu() {
+    system("cls");
+
     if (estudiantes.empty()) {
         cout << "\n[INFO] No hay estudiantes registrados para buscar.\n";
         return;
@@ -550,6 +624,8 @@ void buscarEstudianteMenu() {
 }
 
 void modificarEstudiante() {
+    system("cls");
+
     if (estudiantes.empty()) {
         cout << "\n[INFO] No hay estudiantes registrados para modificar.\n";
         return;
@@ -595,6 +671,8 @@ void modificarEstudiante() {
 }
 
 void eliminarEstudiante() {
+    system("cls");
+
     if (estudiantes.empty()) {
         cout << "\n[INFO] No hay estudiantes registrados para eliminar.\n";
         return;
@@ -629,6 +707,8 @@ void eliminarEstudiante() {
 
 // Funciones relacionadas a préstamos, devoluciones y stock
 void realizarPrestamo() {
+    system("cls");
+
     if (estudiantes.empty() || libros.empty()) {
         cout << "\n[INFO] No hay estudiantes o libros para realizar el préstamo.\n";
         return;
@@ -702,6 +782,8 @@ void realizarPrestamo() {
 }
 
 void realizarDevolucion() {
+    system("cls");
+
     if (prestamos.empty()) {
         cout << "\n[INFO] No hay préstamos activos para devolver.\n";
         return;
@@ -760,6 +842,8 @@ void realizarDevolucion() {
 }
 
 void consultarPrestamosYDevoluciones() {
+    system("cls");
+
     cout << "\n=== PRÉSTAMOS ACTIVOS ===\n";
 
     if (prestamos.empty()) {
@@ -808,6 +892,8 @@ void consultarPrestamosYDevoluciones() {
 }
 
 void agregarStock() {
+    system("cls");
+
     if (libros.empty()) {
         cout << "\n[INFO] No hay libros registrados para gestionar stock.\n";
         return;
@@ -847,36 +933,6 @@ void agregarStock() {
         cout << "El nuevo stock de '" << libros[indice].titulo << "' es de " << libros[indice].ejemplares << " ejemplares.\n";
     }
 
-}
-
-// Funciones de utilería (se usan en varias funciones)
-int buscarLibro(string codigo) {
-    for (int i = 0; i < libros.size(); ++i) {
-        // Si se encuentra un libro, se devuelve su índice
-        if (libros[i].codigo == codigo) {
-            return i;
-        }
-    }
-    // Si no se encuentra, se devuelve -1
-    return -1;
-}
-
-int buscarEstudiante(string carnet) {
-    for (int i = 0; i < estudiantes.size(); ++i) {
-        if (estudiantes[i].carnet == carnet) {
-            return i;
-        }
-    }
-    return -1;
-}
-
-int buscarPrestamo(string carnet, string codigoLibro) {
-    for (int i = 0; i < prestamos.size(); ++i) {
-        if (prestamos[i].carnet == carnet && prestamos[i].codigoLibro == codigoLibro) {
-            return i;
-        }
-    }
-    return -1;
 }
 
 // Persistencia: un registro por línea, campos separados por '|'
